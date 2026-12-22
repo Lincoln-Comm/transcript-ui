@@ -143,6 +143,7 @@ function OverviewTab({
     year_group: student.year_group || '',
     entry_grade: student.entry_grade || '',
     status: student.status || 'ACTIVE',
+    graduation_date: student.graduation_date || '',
   });
 
   const handleSave = async () => {
@@ -314,6 +315,15 @@ function OverviewTab({
             />
           </div>
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Graduation Date</label>
+            <input
+              type="date"
+              value={formData.graduation_date}
+              onChange={(e) => setFormData({ ...formData, graduation_date: e.target.value })}
+              className={inputClass}
+            />
+          </div>
+          <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
             <select
               value={formData.status}
@@ -397,8 +407,11 @@ function OverviewTab({
           <div className="space-y-4">
             <InfoCard icon={GraduationCap} label="Year Group" value={student.year_group} />
             <InfoCard icon={BookOpen} label="Entry Grade" value={student.entry_grade} />
+            <InfoCard icon={Calendar} label="Graduation Date" value={formatDate(student.graduation_date ?? null)} />
           </div>
         </div>
+        
+        
       </div>
     </div>
   );
