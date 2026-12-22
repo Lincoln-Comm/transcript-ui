@@ -1,6 +1,6 @@
 
 'use client';
-
+import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Header, Breadcrumb } from '@/components/layout';
 import { ProtectedRoute } from '@/components/auth';
@@ -2003,6 +2003,7 @@ function StudentGradesModal({
 }
 
 function StudentsContent() {
+  const router = useRouter();
   const { hasPermission } = useAuth();
   const canEdit = hasPermission('students', 'update');
   const canCreate = hasPermission('students', 'create');
@@ -2142,13 +2143,8 @@ const handleToggleTranscriptCleaned = async (student: StudentAPIResponse) => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const handleView = async (student: StudentAPIResponse) => {
-    try {
-      const fullStudent = await getStudentById(student.id);
-      setViewStudent(fullStudent);
-    } catch (err) {
-      console.error('Error fetching student details:', err);
-    }
+  const handleView = (student: StudentAPIResponse) => {
+    router.push(`/dashboard/students/${student.id}`);
   };
 
   const handleEdit = async (student: StudentAPIResponse) => {
