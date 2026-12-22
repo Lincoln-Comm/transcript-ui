@@ -561,24 +561,36 @@ function GradesTab({
     }
   };
 
-  // Handle save year grade level
-  const handleSaveYearGradeLevel = async (year: string) => {
-    if (!yearGradeLevelValue) return;
+// Handle save year grade level
+const handleSaveYearGradeLevel = async (year: string) => {
+  if (!yearGradeLevelValue) return;
+  
+  // Get all grade IDs for this year
+  const yearGrades = grades.filter(g => g.calendar_year.toString() === year);
+  const gradeIds: string[] = [];
+  yearGrades.forEach(g => {
+    if (g.sem1_grade_id) gradeIds.push(g.sem1_grade_id);
+    if (g.sem2_grade_id) gradeIds.push(g.sem2_grade_id);
+  });
 
-    setIsSaving(true);
-    try {
-      await bulkUpdateGradeLevel(student.id, parseInt(year), yearGradeLevelValue);
-      setEditingYearGradeLevel(null);
-      setYearGradeLevelValue('');
-      fetchGrades();
-    } catch (err) {
-      console.error('Error updating grade level:', err);
-      alert('Failed to update grade level');
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  if (gradeIds.length === 0) {
+    alert('No grades found for this year');
+    return;
+  }
 
+  setIsSaving(true);
+  try {
+    await bulkUpdateGradeLevel(gradeIds, yearGradeLevelValue);
+    setEditingYearGradeLevel(null);
+    setYearGradeLevelValue('');
+    fetchGrades();
+  } catch (err) {
+    console.error('Error updating grade level:', err);
+    alert('Failed to update grade level');
+  } finally {
+    setIsSaving(false);
+  }
+};
   // Group grades by year
   const gradesByYear = grades.reduce((acc, grade) => {
     const yearKey = grade.calendar_year.toString();
