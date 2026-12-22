@@ -18,6 +18,10 @@ export interface StudentAPI {
   entry_date?: string | null;
   entry_grade: string | null;
   graduation_date?: string | null;
+  transcript_cleaned?: boolean;
+  transcript_cleaned_at?: string | null;
+  transcript_cleaned_by?: string | null;
+
 }
 
 export interface CourseGradeAPI {

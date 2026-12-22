@@ -108,6 +108,7 @@ export interface StudentFilters {
   gender?: string;
   status?: string;
   has_grades?: string; 
+  transcript_cleaned?: string;
 }
 
 /**
@@ -123,6 +124,7 @@ export async function getStudentsPaginated(filters: StudentFilters = {}): Promis
   if (filters.gender) params.append('gender', filters.gender);
   if (filters.status) params.append('status', filters.status);
   if (filters.has_grades) params.append('has_grades', filters.has_grades);
+  if (filters.transcript_cleaned) params.append('transcript_cleaned', filters.transcript_cleaned);
   
   const query = params.toString();
   return fetchAPI<PaginatedStudentsResponse>(`/students${query ? `?${query}` : ''}`);
@@ -161,6 +163,15 @@ export async function updateStudent(studentId: string, student: Partial<StudentA
 export async function deleteStudent(studentId: string): Promise<{ message: string }> {
   return fetchAPI<{ message: string }>(`/students/${studentId}`, {
     method: 'DELETE',
+  });
+}
+/**
+ * Mark transcript as cleaned or not cleaned
+ */
+export async function markTranscriptCleaned(studentId: string, cleaned: boolean): Promise<{ message: string; student: StudentAPIResponse }> {
+  return fetchAPI<{ message: string; student: StudentAPIResponse }>(`/students/${studentId}/transcript-status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ cleaned }),
   });
 }
 

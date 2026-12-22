@@ -5,6 +5,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Header, Breadcrumb } from '@/components/layout';
 import { ProtectedRoute } from '@/components/auth';
 import { useAuth } from '@/contexts/AuthContext';
+import { markTranscriptCleaned } from '@/lib/api';
+import { CheckCircle, Circle } from 'lucide-react';
 import { 
   Search, 
   Plus, 
@@ -2024,6 +2026,8 @@ function StudentsContent() {
   const [statusFilter, setStatusFilter] = useState('');
   const [yearGroups, setYearGroups] = useState<string[]>([]);
   const [hasGradesFilter, setHasGradesFilter] = useState('');
+  const [transcriptCleanedFilter, setTranscriptCleanedFilter] = useState('');
+
 
   const [viewStudent, setViewStudent] = useState<StudentAPIResponse | null>(null);
   const [editStudent, setEditStudent] = useState<StudentAPIResponse | null>(null);
@@ -2084,6 +2088,7 @@ function StudentsContent() {
         gender: genderFilter || undefined,
         status: statusFilter || undefined,
         has_grades: hasGradesFilter || undefined,
+        transcript_cleaned: transcriptCleanedFilter || undefined, 
       });
       
       setStudents(response.students);
@@ -2095,7 +2100,21 @@ function StudentsContent() {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, searchQuery, yearGroupFilter, genderFilter, statusFilter, hasGradesFilter]);
+  }, [currentPage, searchQuery, yearGroupFilter, genderFilter, statusFilter, hasGradesFilter,transcriptCleanedFilter ]);
+
+  // Add handler function
+const handleToggleTranscriptCleaned = async (student: StudentAPIResponse) => {
+  try {
+    const newStatus = !student.transcript_cleaned;
+    await markTranscriptCleaned(student.id, newStatus);
+    // Refresh the list
+    fetchStudents();
+    console.log(`✅ Student ${student.first_name} marked as ${newStatus ? 'cleaned' : 'not cleaned'}`);
+  } catch (err) {
+    console.error('Error updating transcript status:', err);
+    alert('Failed to update transcript status');
+  }
+};
 
   const fetchYearGroups = useCallback(async () => {
     try {
@@ -2284,6 +2303,18 @@ function StudentsContent() {
                 <option value="with_grades">Has Transcript</option>
                 <option value="without_grades">No Transcript</option>
               </select>
+
+              {/* Transcript Cleaned Filter */}
+              <select
+                value={transcriptCleanedFilter}
+                onChange={(e) => { setTranscriptCleanedFilter(e.target.value); setCurrentPage(1); }}
+                className="px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all min-w-[160px]"
+              >
+                <option value="">All Transcripts</option>
+                <option value="cleaned">✓ Cleaned</option>
+                <option value="not_cleaned">Not Cleaned</option>
+              </select>
+
             </div>
           </div>
 
@@ -2316,6 +2347,7 @@ function StudentsContent() {
                       <th className="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wide">Name</th>
                       <th className="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wide">Gender</th>
                       <th className="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wide">Year Group</th>
+                      <th className="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
                       <th className="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wide">Email</th>
                       <th className="text-right px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wide">Actions</th>
                     </tr>
@@ -2339,6 +2371,27 @@ function StudentsContent() {
                           {student.gender === 'M' ? 'Male' : student.gender === 'F' ? 'Female' : '-'}
                         </td>
                         <td className="px-6 py-4 text-gray-600">{student.year_group || '-'}</td>
+                        <td className="px-6 py-4">
+                          {student.transcript_cleaned ? (
+                            <button
+                              onClick={() => handleToggleTranscriptCleaned(student)}
+                              className="flex items-center gap-1.5 px-2.5 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-medium hover:bg-green-200 transition-colors"
+                              title="Click to mark as not cleaned"
+                            >
+                              <CheckCircle className="w-3.5 h-3.5" />
+                              Cleaned
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => handleToggleTranscriptCleaned(student)}
+                              className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-100 text-amber-700 rounded-lg text-xs font-medium hover:bg-amber-200 transition-colors"
+                              title="Click to mark as cleaned"
+                            >
+                              <Circle className="w-3.5 h-3.5" />
+                              Pending
+                            </button>
+                          )}
+                        </td>
                         <td className="px-6 py-4 text-gray-600">{student.student_email || '-'}</td>
                         <td className="px-6 py-4 text-right">
                           <ActionMenu
