@@ -175,6 +175,12 @@ export async function markTranscriptCleaned(studentId: string, cleaned: boolean)
   });
 }
 
+export async function approveTranscript(studentId: string, approved: boolean): Promise<{ message: string; student: StudentAPIResponse }> {
+  return fetchAPI<{ message: string; student: StudentAPIResponse }>(`/students/${studentId}/transcript-approval`, {
+    method: 'PATCH',
+    body: JSON.stringify({ approved }),
+  });
+}
 /**
  * Fetch distinct year groups for filter dropdown
  */

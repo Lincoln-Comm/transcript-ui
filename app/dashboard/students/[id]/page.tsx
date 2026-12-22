@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Header, Breadcrumb } from '@/components/layout';
 import { ProtectedRoute } from '@/components/auth';
 import { useAuth } from '@/contexts/AuthContext';
+
 import {
   ArrowLeft,
   User,
@@ -26,7 +27,9 @@ import {
   CheckCircle,
   Circle,
   Search,
-  ChevronDown
+  ChevronDown,
+  ShieldCheck, 
+  Shield
 } from 'lucide-react';
 import { pdf } from '@react-pdf/renderer';
 import {
@@ -45,6 +48,7 @@ import {
   CourseAPIResponse,
 } from '@/lib/api';
 import { transformTranscript } from '@/types';
+import { approveTranscript } from '@/lib/api';
 import TranscriptPDF from '@/components/transcript/TranscriptPDF';
 import TranscriptPreview from '@/components/transcript/TranscriptPreview';
 
@@ -1055,6 +1059,25 @@ function StudentDetailContent() {
     }
   };
 
+  const handleToggleApproval = async () => {
+    if (!student) return;
+    
+    // Can't approve if not cleaned
+    if (!student.transcript_cleaned && !student.transcript_approved) {
+        alert('Transcript must be cleaned before it can be approved');
+        return;
+    }
+    
+    try {
+        await approveTranscript(student.id, !student.transcript_approved);
+        fetchStudent();
+    } catch (err) {
+        console.error('Error updating approval status:', err);
+        alert('Failed to update approval status');
+    }
+    };
+
+  
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-100 via-gray-100 to-slate-200">
@@ -1101,44 +1124,54 @@ function StudentDetailContent() {
           </div>
 
           {/* Quick Actions Bar */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center text-blue-600 font-bold">
-                  {student.first_name[0]}{student.last_name[0]}
-                </div>
-                <div>
-                  <h1 className="text-xl font-bold text-gray-900">
-                    {student.first_name} {student.last_name}
-                  </h1>
-                  <p className="text-sm text-gray-500">ID: {student.unique_id || '-'}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                {/* Transcript Cleaned Toggle */}
+          <div className="flex items-center gap-3">
+            {/* Transcript Cleaned Toggle */}
+            <button
+                onClick={handleToggleTranscriptCleaned}
+                disabled={student.transcript_approved} // Can't un-clean if approved
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                student.transcript_cleaned
+                    ? 'bg-green-100 text-green-700 hover:bg-green-200'
+                    : 'bg-amber-100 text-amber-700 hover:bg-amber-200'
+                } ${student.transcript_approved ? 'opacity-60 cursor-not-allowed' : ''}`}
+            >
+                {student.transcript_cleaned ? (
+                <>
+                    <CheckCircle className="w-4 h-4" />
+                    Cleaned
+                </>
+                ) : (
+                <>
+                    <Circle className="w-4 h-4" />
+                    Mark as Cleaned
+                </>
+                )}
+            </button>
+
+            {/* Transcript Approval Toggle - only show if cleaned */}
+            {student.transcript_cleaned && (
                 <button
-                  onClick={handleToggleTranscriptCleaned}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    student.transcript_cleaned
-                      ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                      : 'bg-amber-100 text-amber-700 hover:bg-amber-200'
-                  }`}
+                onClick={handleToggleApproval}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                    student.transcript_approved
+                    ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
                 >
-                  {student.transcript_cleaned ? (
+                {student.transcript_approved ? (
                     <>
-                      <CheckCircle className="w-4 h-4" />
-                      Transcript Cleaned
+                    <ShieldCheck className="w-4 h-4" />
+                    Approved
                     </>
-                  ) : (
+                ) : (
                     <>
-                      <Circle className="w-4 h-4" />
-                      Mark as Cleaned
+                    <Shield className="w-4 h-4" />
+                    Approve
                     </>
-                  )}
+                )}
                 </button>
-              </div>
+            )}
             </div>
-          </div>
 
           {/* Tabs */}
           <div className="bg-white rounded-t-2xl shadow-sm border border-gray-200 border-b-0">

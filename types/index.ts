@@ -21,7 +21,9 @@ export interface StudentAPI {
   transcript_cleaned?: boolean;
   transcript_cleaned_at?: string | null;
   transcript_cleaned_by?: string | null;
-
+  transcript_approved?: boolean;
+  transcript_approved_at?: string | null;
+  transcript_approved_by?: string | null;
 }
 
 export interface CourseGradeAPI {
